@@ -1,7 +1,7 @@
 import requests
 from datetime import datetime
 from dateutil.parser import isoparse
-from requests import HTTPError
+from requests import HTTPError, Timeout
 
 from django.conf import settings
 
@@ -16,11 +16,11 @@ if settings.DEBUG:
 def get_articles(sanitize = True):
   url = f'{service_url}/news?sanitize={sanitize}'
   try:
-    r = requests.get(url)
+    r = requests.get(url, timeout=10)
     r.raise_for_status()
     articles = r.json()
     return articles
-  except HTTPError:
+  except (HTTPError, Timeout):
     return []
 
 def get_latest_articles(count = max_articles, sanitize = True):
